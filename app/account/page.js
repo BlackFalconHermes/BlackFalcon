@@ -1,0 +1,4 @@
+import CreatorEntry from "./creator-entry";
+export const dynamic="force-dynamic";
+export const metadata={title:"Creator vault | Black Falcon"};
+export default function Account(){const appId=process.env.NEXT_PUBLIC_PRIVY_APP_ID,clientId=process.env.NEXT_PUBLIC_PRIVY_CLIENT_ID;return <main><div className="hero-copy"><div className="eyebrow">BLACK FALCON / CREATOR ACCESS</div><h1>Personal film vault.</h1><p>Sign in with your email or Solana wallet. Keep your creative briefs private.</p><p><a href="/">Return to Black Falcon</a> · <a href="/security">Security &amp; privacy</a></p></div>{appId&&process.env.PRIVY_APP_SECRET?<CreatorEntry appId={appId} clientId={clientId||undefined}/>:<section className="panel"><h2>Creator sign-in is not configured yet</h2><p>Private founder access remains available. Public paid rendering and NFT minting are not enabled.</p></section>}</main>}

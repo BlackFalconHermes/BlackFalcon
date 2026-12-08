@@ -19,6 +19,8 @@
     "@metaplex-foundation/umi-bundle-defaults": "latest",
     "@metaplex-foundation/umi-signer-wallet-adapters": "latest",
     "@solana/web3.js": "^1.98.0",
-    "ai": "latest"
+    "ai": "latest",
+    "@privy-io/react-auth": "3.22.2",
+    "@privy-io/node": "0.27.0"
   }
 }
