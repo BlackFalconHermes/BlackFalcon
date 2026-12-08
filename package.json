@@ -22,9 +22,9 @@
     "ai": "latest",
     "@privy-io/react-auth": "3.22.2",
     "@privy-io/node": "0.27.0",
-    "@solana-program/system": "^0.8.0",
-    "@solana-program/memo": "^0.8.0",
-    "@solana-program/token": "^0.6.0",
-    "@solana/kit": "^3.0.3"
+    "@solana-program/system": "0.10.0",
+    "@solana-program/memo": "0.10.0",
+    "@solana-program/token": "0.9.0",
+    "@solana/kit": "5.5.1"
   }
 }
