@@ -13,7 +13,7 @@ test("vault reads require authentication before database access and are private"
 test("creator authentication verifies token and does not trust request identity",()=>{const s=read("app/lib/creator-auth.js");assert.match(s,/token_hash/);assert.match(s,/expires_at>now/);assert.match(s,/revoked_at IS NULL/);assert.match(s,/owner:"solana:"\+row.wallet_address/);assert.doesNotMatch(s,/req.json/);const auth=read("app/api/creator/auth/route.js");assert.match(auth,/verifyWalletSignature/);assert.match(auth,/ON CONFLICT DO NOTHING/);assert.match(auth,/tokenHash\(token\)/)});
 test("creator vault is separate and scopes all reads and deletes to verified owner",()=>{const s=read("app/api/creator/vault/route.js");assert.match(s,/authenticatedUser\(req\)/);assert.match(s,/WHERE owner_id=/);assert.match(s,/AND owner_id=/);assert.match(s,/generationEnabled:false/);assert.match(s,/private, no-store/);assert.doesNotMatch(s,/FAL_KEY|fal.queue|falcon_jobs/)});
 
-test("mainnet checkout binds payment to exact signed quote and unique ledger signature",()=>{const s=read("app/lib/payments.js");assert.match(s,/getGenesisHash/);assert.match(s,/serializeMessage\(\)/);assert.match(s,/verifySignatures/);assert.match(s,/signature text UNIQUE/);assert.match(s,/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/)});
+test("mainnet checkout binds payment to exact signed quote and unique ledger signature",()=>{const s=read("app/lib/payments.js");assert.match(s,/getGenesisHash/);assert.match(s,/message\.serialize\(\)/);assert.match(s,/verify\(null,message,key,sig\)/);assert.match(s,/VersionedTransaction\.deserialize/);assert.match(s,/simulateTransaction/);assert.match(s,/signature text UNIQUE/);assert.match(s,/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/)});
 test("paid creator jobs require verified owner and atomic paid claim",()=>{const s=read("app/api/creator/orders/route.js");assert.match(s,/authenticatedUser/);assert.match(s,/owner_id=/);assert.match(s,/state='paid' AND refund_requested_at IS NULL/);assert.match(s,/finalized\(c,o\)/);assert.match(s,/NFT_PUBLICATION_ENABLED/);assert.match(s,/enable_safety_checker:true/)});
 
 
@@ -38,3 +38,5 @@ test("header brand artwork is bundled separately from the hero",()=>{
  assert.equal(image.toString("ascii",8,12),"WEBP");
  assert.equal(image.readUInt32LE(4)+8,image.length);
 });
+
+ test("checkout preserves a signed payment, validates exact quote, and polls finality before render",()=>{const p=read("app/account/paid-films.js"),api=read("app/api/creator/orders/route.js");assert.match(p,/VersionedTransaction.deserialize/);assert.match(p,/w.signTransaction\(tx\)/);assert.match(p,/op:"pay"/);assert.match(p,/op:"refresh"/);assert.match(p,/payment_pending/);assert.match(api,/preflightCommitment:"confirmed"/);assert.match(api,/state='payment_pending',signature=/);assert.ok(api.indexOf("state='payment_pending',signature=")<api.indexOf("sendRawTransaction"));assert.match(api,/finalized\(c,o\)/)});
