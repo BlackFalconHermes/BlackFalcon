@@ -25,3 +25,16 @@ test("hero artwork is bundled as a valid WebP asset",()=>{
  assert.equal(image.toString("ascii",8,12),"WEBP");
  assert.equal(image.readUInt32LE(4)+8,image.length);
 });
+
+
+test("header brand artwork is bundled separately from the hero",()=>{
+ const header=read("app/page.js").match(/<header>(.*?)<\/header>/s)?.[1];
+ assert.ok(header,"Homepage must render a header");
+ const brand=header.match(/<img className="brand-art" src="([^"]+)"/);
+ assert.ok(brand,"Header must render the supplied brand artwork");
+ assert.notEqual(brand[1],"/black-falcon-hero.webp");
+ const image=readFileSync(new URL("../public"+brand[1],import.meta.url));
+ assert.equal(image.toString("ascii",0,4),"RIFF");
+ assert.equal(image.toString("ascii",8,12),"WEBP");
+ assert.equal(image.readUInt32LE(4)+8,image.length);
+});
