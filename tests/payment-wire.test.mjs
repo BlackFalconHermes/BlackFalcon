@@ -1,0 +1,7 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {Keypair,SystemProgram,TransactionMessage,VersionedTransaction,Transaction} from "@solana/web3.js";
+import {signedOrder} from "../app/lib/payments.js";
+const payer=Keypair.generate(),recipient=Keypair.generate().publicKey,blockhash=Keypair.generate().publicKey.toBase58();
+const ix=SystemProgram.transfer({fromPubkey:payer.publicKey,toPubkey:recipient,lamports:5000});
+test("exact v0 and legacy signed wire payment accepted without re-compilation",()=>{const message=new TransactionMessage({payerKey:payer.publicKey,recentBlockhash:blockhash,instructions:[ix]});for(const m of [message.compileToV0Message(),message.compileToLegacyMessage()]){const t=new VersionedTransaction(m),order={payer:payer.publicKey.toBase58(),message_b64:Buffer.from(m.serialize()).toString("base64")};assert.throws(()=>signedOrder(order,Buffer.from(t.serialize()).toString("base64")));t.sign([payer]);const raw=Buffer.from(t.serialize()).toString("base64");assert.equal(signedOrder(order,raw).raw,raw);assert.throws(()=>signedOrder({...order,payer:recipient.toBase58()},raw));assert.throws(()=>signedOrder({...order,message_b64:"changed"},raw));t.signatures[0][0]^=1;assert.throws(()=>signedOrder(order,Buffer.from(t.serialize()).toString("base64")))}});
