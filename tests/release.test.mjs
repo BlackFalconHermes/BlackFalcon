@@ -15,3 +15,26 @@ test("creator vault is separate and scopes all reads and deletes to verified own
 
 test("mainnet checkout binds payment to exact signed quote and unique ledger signature",()=>{const s=read("app/lib/payments.js");assert.match(s,/getGenesisHash/);assert.match(s,/serializeMessage\(\)/);assert.match(s,/verifySignatures/);assert.match(s,/signature text UNIQUE/);assert.match(s,/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/)});
 test("paid creator jobs require verified owner and atomic paid claim",()=>{const s=read("app/api/creator/orders/route.js");assert.match(s,/authenticatedUser/);assert.match(s,/owner_id=/);assert.match(s,/state='paid' AND refund_requested_at IS NULL/);assert.match(s,/finalized\(c,o\)/);assert.match(s,/NFT_PUBLICATION_ENABLED/);assert.match(s,/enable_safety_checker:true/)});
+
+
+test("hero artwork is bundled as a valid WebP asset",()=>{
+ const hero=read("app/page.js").match(/<img className="hero-art" src="([^"]+)"/);
+ assert.ok(hero,"Homepage must render the hero artwork");
+ const image=readFileSync(new URL("../public"+hero[1],import.meta.url));
+ assert.equal(image.toString("ascii",0,4),"RIFF");
+ assert.equal(image.toString("ascii",8,12),"WEBP");
+ assert.equal(image.readUInt32LE(4)+8,image.length);
+});
+
+
+test("header brand artwork is bundled separately from the hero",()=>{
+ const header=read("app/page.js").match(/<header>(.*?)<\/header>/s)?.[1];
+ assert.ok(header,"Homepage must render a header");
+ const brand=header.match(/<img className="brand-art" src="([^"]+)"/);
+ assert.ok(brand,"Header must render the supplied brand artwork");
+ assert.notEqual(brand[1],"/black-falcon-hero.webp");
+ const image=readFileSync(new URL("../public"+brand[1],import.meta.url));
+ assert.equal(image.toString("ascii",0,4),"RIFF");
+ assert.equal(image.toString("ascii",8,12),"WEBP");
+ assert.equal(image.readUInt32LE(4)+8,image.length);
+});
