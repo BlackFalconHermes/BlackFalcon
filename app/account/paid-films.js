@@ -1,15 +1,16 @@
 "use client";
 import {useState,useEffect,useCallback} from "react";
+import {connectPhantom} from "../lib/phantom-client";
 function money(o){return (Number(o.amount)/(o.currency==="SOL"?1e9:1e6)).toFixed(o.currency==="SOL"?9:2)+" "+o.currency}
 function bytes(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
 function b64(b){return btoa(String.fromCharCode(...b))}
-export default function PaidFilms({getAccessToken}){
+export default function PaidFilms({getAccessToken,walletAddress}){
  const [orders,O]=useState([]),[ready,R]=useState(false),[enabled,E]=useState(false),[publication,U]=useState(false),[title,T]=useState(""),[prompt,P]=useState(""),[resolution,S]=useState("480p"),[aspect,A]=useState("16:9"),[currency,C]=useState("USDC"),[busy,B]=useState(false),[message,M]=useState("");
  const call=useCallback(async(body)=>{const token=await getAccessToken();if(!token)throw Error("Sign in again");const r=await fetch("/api/creator/orders",{method:body?"POST":"GET",headers:{Authorization:"Bearer "+token,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,cache:"no-store"});const x=await r.json();if(!r.ok)throw Error(x.error||"Order unavailable");return x},[getAccessToken]);
  const load=useCallback(async()=>{const x=await call();O(Array.isArray(x.orders)?x.orders:[]);E(x.paymentsEnabled===true);U(x.publicationEnabled===true);R(true)},[call]);
  useEffect(()=>{load().catch(e=>M(e.message))},[load]);
  async function act(f){B(true);M("");try{await f()}catch(e){M(e.message||"Operation failed. Check your orders.")}finally{B(false)}}
- async function phantom(){const w=window.phantom?.solana;if(!w?.isPhantom)throw Error("Open in Phantom's in-app browser or install the Phantom extension.");const {publicKey}=await w.connect();return {w,address:publicKey.toString()}}
+ async function phantom(){const result=await connectPhantom();if(result.address!==walletAddress)throw Error("Wallet changed. Reconnect the wallet that owns this creator account.");return result}
  async function checkout(){const {w,address}=await phantom();const q=await call({op:"quote",title,prompt,resolution,aspect,duration:5,currency,payer:address});await load();if(!window.confirm("Pay "+money(q.order)+" (US$"+(q.order.usd_cents/100).toFixed(2)+") for one film on Solana mainnet? Network fees and any USDC account creation rent are additional. If generation fails, request manual refund review. Confirm only once."))return;
  const {Transaction}=await import("@solana/web3.js");const tx=Transaction.from(bytes(q.transaction));const signed=await w.signTransaction(tx);await call({op:"pay",id:q.order.id,transaction:b64(signed.serialize())});T("");P("");await load();M("Payment submitted. Refresh this order after finalization to start generation. Do not pay again.");}
  async function op(order,operation,extra={}){await call({id:order.id,op:operation,...extra});await load()}
