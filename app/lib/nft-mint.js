@@ -3,7 +3,7 @@ import {PublicKey,TransactionInstruction,TransactionMessage,VersionedTransaction
 import {createUmi} from "@metaplex-foundation/umi-bundle-defaults";
 import {createNoopSigner,publicKey,signerIdentity} from "@metaplex-foundation/umi";
 import {create,mplCore,ruleSet} from "@metaplex-foundation/mpl-core";
-import {encode58,wallet} from "./payments";
+import {encode58,wallet} from "./payments.js";
 import {normalizeMetadata,defaultsFor} from "./nft-metadata.mjs";
 const LIGHTHOUSE=new PublicKey("L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95");
 export async function prepareMint(c,o,address){
