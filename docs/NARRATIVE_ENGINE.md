@@ -1,0 +1,12 @@
+# Falcon Narrative Engine
+- Public Radar: /narrative. Five curated TikTok keyword searches; no invented data. Latest observed source cards expire from display after 14 days.
+- Creator Studio: /account, connect Phantom. Use a TikTok link and original abstract description, or select an observed result. AI-assisted briefs use the existing AI Gateway model, with a clearly labelled deterministic fallback. Five briefs per wallet per UTC day, 100 globally, atomic slots. Briefs are private until attached provenance is published in reviewed NFT metadata.
+- Payments: existing five-second mainnet film checkout, same prices and gates. Selecting a saved brief attaches server-resolved provenance; editing title/prompt detaches it. No automatic payment, generation from unpaid orders, or mint.
+- NFTs: creator metadata, rights review, Pinata/IPFS and Core mint remain unchanged. Narrative IDs, score version and timestamp, source type/reference and brief method are included in published metadata. A verified minted narrative NFT may be opted into the public archive; no sale/listing is created.
+## Configure live discovery
+1. Review provider and TikTok data access/reuse terms. Create Monid key at https://app.monid.ai/access/api-keys.
+2. In Vercel Production set MONID_API_KEY as sensitive, MONID_DISCOVERY_ENABLED=true after explicit operator approval, and CRON_SECRET to a random secret of at least 16 characters. Redeploy.
+3. On /narrative open Founder discovery controls, authenticate using existing founder access key, select topic, click refresh. Confirm actual returned data and score. The documented TikHub search adapter checks the endpoint's schema/price and refuses calls above $0.005/call. Provider calls limited to one attempt per topic per UTC hour.
+4. Vercel Cron runs daily 09:00 UTC when CRON_SECRET and discovery configuration are present. Default scheduled maximum five calls, $0.025/day at ceiling, excluding any other provider/infrastructure costs. Founder manual refreshes are extra. Failed and asynchronous timeout runs are not treated as trends.
+## Release limitations
+Only caption/creator summary analysis, not video/audio/transcript inspection, cross-platform clustering or comments. Scores are heuristics, not forecasts. No multi-scene stitching, marketplace, collection deployment, social posting, automatic rights inference, automatic refunds or automated minting. Third-party data permissions, real provider call and live wallet publication/mint tests required.
