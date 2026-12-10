@@ -1,0 +1,5 @@
+import Link from "next/link";
+import ServiceStatus from "../service-status";
+import NetworkStatus from "../network-status";
+export const metadata={title:"Protocol | Black Falcon"};
+export default function Protocol(){return <main className="workspace-main"><div className="workspace-heading"><div className="eyebrow">BLACK FALCON / INFRASTRUCTURE</div><h1>Protocol.</h1><p>Independent AI filmmaking, cultural intelligence and verifiable digital ownership.</p></div><section className="panel"><h2>How it works</h2><p>Monid provides observed TikTok signals; HappyWan generates original films. PostgreSQL records orders and private drafts. IPFS holds approved public media and Metaplex Core records verified NFT ownership on Solana mainnet. Phantom signs payments and mints.</p><p>Studio checkout accepts SOL or USDC; no platform token purchase is required. The published CA is a founder-supplied reference, not a checkout destination. NFT ownership does not automatically confer copyright.</p><Link href="/security">Read security &amp; protocol disclosures →</Link></section><ServiceStatus/><NetworkStatus/><p><Link href="/studio">Private founder access →</Link></p></main>}
