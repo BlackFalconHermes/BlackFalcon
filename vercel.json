@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/narrative",
+      "schedule": "0 9 * * *"
+    }
+  ]
+}
