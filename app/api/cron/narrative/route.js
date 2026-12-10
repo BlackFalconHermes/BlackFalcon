@@ -1,0 +1,5 @@
+import {timingSafeEqual,createHash} from "node:crypto";
+import {TOPICS} from "../../../lib/narrative-core.mjs";
+import {narrativeDb,monidConfigured,refreshTopic} from "../../../lib/narrative-server";
+export const runtime="nodejs";export const dynamic="force-dynamic";export const maxDuration=60;
+export async function GET(req){const secret=process.env.CRON_SECRET;if(!secret||secret.length<16)return Response.json({error:"Scheduled discovery not configured"},{status:503});const digest=v=>createHash("sha256").update(v).digest();if(!timingSafeEqual(digest(req.headers.get("authorization")||""),digest("Bearer "+secret)))return Response.json({error:"Unauthorized"},{status:401});if(!monidConfigured()||process.env.MONID_DISCOVERY_ENABLED!=="true")return Response.json({status:"disabled"});const sql=narrativeDb();const result=await Promise.allSettled(TOPICS.map(t=>refreshTopic(sql,t.id)));return Response.json({status:result.every(x=>x.status==="fulfilled")?"complete":"partial",topics:result.map((r,i)=>({topic:TOPICS[i].id,status:r.status,count:r.status==="fulfilled"?r.value.count??null:null}))})}
