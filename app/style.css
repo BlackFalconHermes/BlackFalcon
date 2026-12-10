@@ -9,3 +9,6 @@
 
 /* Official social profile, aligned to the right of persistent navigation. */
 .global-social{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 13px;border:1px solid #1643ac;color:#1643ac;text-decoration:none;border-radius:2px;white-space:nowrap;font:600 13px Arial,sans-serif}.global-social:hover{background:#1643ac;color:#fffdf2}.global-social svg{flex-shrink:0}@media(max-width:480px){.global-social{padding:8px 12px;min-width:44px}.global-social span{display:none}}
+
+/* Compact public contract reference beside the official X profile. */
+.global-ca{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 12px;border:1px solid #1643ac;color:#1643ac;background:transparent;border-radius:2px;white-space:nowrap;font:600 13px Arial,sans-serif}.global-ca:hover{background:#1643ac;color:#fffdf2}.global-ca svg{flex-shrink:0}.global-ca-address{font:12px ui-monospace,monospace}.global-social{margin-left:0}@media(max-width:680px){.global-ca-address{display:none}}@media(max-width:380px){.global-navigation-inner{padding-inline:8px;gap:5px}.global-home,.global-back{min-width:0;padding-inline:9px}.global-ca{padding-inline:8px}.global-social{padding-inline:9px;min-width:40px}}
