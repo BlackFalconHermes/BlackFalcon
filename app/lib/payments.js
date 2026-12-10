@@ -38,3 +38,21 @@ export async function quote(c,sql,owner,b){if(!enabled())throw Error("Payments a
  const [o]=await sql`INSERT INTO public.falcon_orders(id,owner_id,title,prompt,resolution,duration,aspect,currency,amount,usd_cents,payer,recipient,message_b64,unsigned_b64,last_valid_height,expires_at,narrative_provenance) SELECT ${id},${owner},${b.title.trim()},${b.prompt.trim()},${b.resolution},5,${b.aspect},${b.currency},${amount},${cents},${from.toBase58()},${to.toBase58()},${message},${unsigned},${lastValidBlockHeight},now()+interval '2 minutes',${b.narrativeProvenance?JSON.stringify(b.narrativeProvenance):null}::jsonb WHERE (SELECT count(*) FROM public.falcon_orders WHERE owner_id=${owner} AND created_at>now()-interval '1 hour')<15 RETURNING *`;if(!o)throw Error("Order limit reached; try later");return {order:publicOrder(o),transaction:unsigned}
 }
 export async function verifyRefund(c,o,sig){if(!isSignature(sig)||sig===o.signature)return false;const tx=await c.getParsedTransaction(sig,{commitment:"finalized",maxSupportedTransactionVersion:0});if(!tx||!tx.meta||tx.meta.err||!tx.transaction.message.accountKeys.some(k=>k.signer&&k.pubkey.toBase58()===o.recipient))return false;const i=tx.transaction.message.instructions;const memo=i.some(x=>x.programId.equals(MEMO)&&x.parsed==="BlackFalconRefund:"+o.id);if(!memo)return false;return i.some(x=>{const p=x.parsed,info=p?.info;if(o.currency==="SOL")return x.programId.equals(SystemProgram.programId)&&p?.type==="transfer"&&info.source===o.recipient&&info.destination===o.payer&&String(info.lamports)===String(o.amount);return x.programId.equals(TOKEN)&&p?.type==="transferChecked"&&info.authority===o.recipient&&info.mint===USDC.toBase58()&&info.source===associated(wallet(o.recipient)).toBase58()&&info.destination===associated(wallet(o.payer)).toBase58()&&String(info.tokenAmount?.amount)===String(o.amount)})}
+
+// Unknown transaction versions cannot be used as proof of payment. Inspect a parsed
+// response only to establish whether a history item is unrelated; never credit it.
+export async function inspectRecoveryCandidate(c,o,signature,commitment="finalized"){
+ try{const tx=await c.getTransaction(signature,{commitment,maxSupportedTransactionVersion:0});return tx?{kind:matchesOrderPayment(o,tx.transaction.message)?"match":"unrelated",tx}:{kind:"unavailable"}}catch(e){
+  if(e?.code!==-32015&&!/Transaction version .*not supported/i.test(String(e?.message)))throw e;
+  const res=await fetch(c.rpcEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getTransaction",params:[signature,{encoding:"jsonParsed",commitment,maxSupportedTransactionVersion:1}]}),cache:"no-store",signal:AbortSignal.timeout(8000)});
+  if(!res.ok)return {kind:"unsupported"};const j=await res.json(),v=j.result,msg=v?.transaction?.message;
+  if(j.error||!v?.meta||!Array.isArray(msg?.instructions)||!Array.isArray(msg?.accountKeys)||!Array.isArray(v.transaction?.signatures)||v.transaction.signatures[0]!==signature)return {kind:"unsupported"};
+  // Be conservative: any transaction mentioning the treasury or our exact memo
+  // is a possible payment, even when the SDK cannot deserialize its message.
+  const treasury=wallet(o.recipient);const dest=o.currency==="USDC"?associated(treasury).toBase58():treasury.toBase58();
+  const keys=msg.accountKeys.map(k=>typeof k==="string"?k:k?.pubkey);if(keys.some(k=>typeof k!=="string"))return {kind:"unsupported"};
+  const touchesTreasury=keys.includes(o.recipient)||keys.includes(dest);
+  const memo=msg.instructions.some(i=>i.programId===MEMO.toBase58()&&typeof i.parsed==="string"&&i.parsed==="BlackFalcon:"+o.id);
+  return {kind:touchesTreasury||memo?"unsupported":"unrelated"};
+ }
+}
