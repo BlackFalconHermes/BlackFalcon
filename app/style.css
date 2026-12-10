@@ -12,3 +12,6 @@
 
 /* Compact public contract reference beside the official X profile. */
 .global-ca{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 12px;border:1px solid #1643ac;color:#1643ac;background:transparent;border-radius:2px;white-space:nowrap;font:600 13px Arial,sans-serif}.global-ca:hover{background:#1643ac;color:#fffdf2}.global-ca svg{flex-shrink:0}.global-ca-address{font:12px ui-monospace,monospace}.global-social{margin-left:0}@media(max-width:680px){.global-ca-address{display:none}}@media(max-width:380px){.global-navigation-inner{padding-inline:8px;gap:5px}.global-home,.global-back{min-width:0;padding-inline:9px}.global-ca{padding-inline:8px}.global-social{padding-inline:9px;min-width:40px}}
+
+/* Independent creator workspaces; keep pending order polling mounted across tabs. */
+.creator-workspace-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px;padding-bottom:12px;border-bottom:1px solid #1643ac55}.creator-workspace-tabs button{flex:1;min-height:44px;font-size:14px}.creator-workspace-tabs button:focus-visible{outline:2px solid #1643ac;outline-offset:3px}
