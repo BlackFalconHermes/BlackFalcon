@@ -28,7 +28,7 @@ test("hero artwork is bundled as a valid WebP asset",()=>{
 
 
 test("header brand artwork is bundled separately from the hero",()=>{
- const header=read("app/page.js").match(/<header>(.*?)<\/header>/s)?.[1];
+ const header=read("app/page.js").match(/<header\b[^>]*>(.*?)<\/header>/s)?.[1];
  assert.ok(header,"Homepage must render a header");
  const brand=header.match(/<img className="brand-art" src="([^"]+)"/);
  assert.ok(brand,"Header must render the supplied brand artwork");
@@ -47,5 +47,7 @@ test("shared layout keeps home and safe back navigation available on all app pag
 
 test("public CA preserves the supplied address and copies the full value",()=>{const nav=read("app/site-navigation.js"),css=read("app/style.css");assert.match(nav,/const CONTRACT_ADDRESS="GghNDP4ke66aHq9vs9HRhDN8NddHeVXAmonDAAgMFaLC"/);assert.match(nav,/navigator\.clipboard\.writeText\(CONTRACT_ADDRESS\)/);assert.match(nav,/window\.prompt\("Copy contract address:",CONTRACT_ADDRESS\)/);assert.match(nav,/aria-live="polite"/);assert.ok(nav.indexOf('className="global-ca"')<nav.indexOf('className="global-social"'));assert.match(css,/\.global-ca\{margin-left:auto/)});
 
-test("standalone film workspace is default and narrative handoff preserves provenance",()=>{const s=read("app/account/paid-films.js");assert.match(s,/useState\("film"\)/);assert.ok(s.includes(">Film Studio</button>"));assert.ok(s.includes(">TikTok Radar</button>"));assert.ok(s.includes('hidden={tab!=="radar"}'));assert.ok(s.includes('hidden={tab!=="film"}'));assert.ok(s.includes('N(x);openTab("film")'));assert.match(s,/narrativeBriefId:narrative.id/)});
+test("direct workspace links, independent panels and narrative handoff preserve the shared wallet session",()=>{const s=read("app/account/paid-films.js"),c=read("app/account/creator-client.js"),n=read("app/site-navigation.js");for(const id of ["film","radar","vault"]){assert.ok(n.includes("/account?tab="+id));assert.ok(s.includes('hidden={tab!=="'+id+'"}'))}assert.ok(n.includes('["Protocol","/protocol"'));assert.match(c,/useSearchParams/);assert.match(c,/requested.*"film"/);assert.ok(c.includes('tab={tab} onTab={go}'));assert.ok(s.includes('N(x);onTab("film")'));assert.match(s,/narrativeBriefId:narrative.id/);assert.ok(s.includes('await load();onTab("vault")'))});
+test("public landing excludes private founder controls while preserving operator access",()=>{const h=read("app/page.js"),f=read("app/founder-studio.js");assert.doesNotMatch(h,/Founder access key|founder-access-key|Unlock \/ sync vault/);assert.match(h,/href="\/studio"/);assert.match(f,/founder-access-key/);assert.match(read("app/studio/page.js"),/founder-studio/);assert.match(read("app/protocol/page.js"),/<NetworkStatus\/>/)});
+
 test("payment preflight checks funded native USDC source and SOL before unsigned simulation",()=>{const s=read("app/lib/payments.js");assert.match(s,/getParsedTokenAccountsByOwner\(from,\{mint:USDC\}/);assert.match(s,/x.account.owner.equals\(TOKEN\)/);assert.match(s,/i\?\.owner===from.toBase58\(\)/);assert.match(s,/i\?\.state==="initialized"/);assert.match(s,/const src=funded.pubkey/);assert.match(s,/getFeeForMessage/);assert.match(s,/getMinimumBalanceForRentExemption/);assert.ok(s.indexOf("const simulation=await c.simulateTransaction")<s.indexOf("INSERT INTO public.falcon_orders"));assert.match(s,/No payment was sent/)});
